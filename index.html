@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist Renovación de Equipos – BancoEstado</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --accent: #00c2ff;
+    --accent2: #00ff99;
+    --warn: #ffb800;
+    --danger: #ff4d6a;
+    --text: #e2eaf5;
+    --text-muted: #7a92b0;
+    --success: #00ff99;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .header-left { flex: 1; min-width: 260px; }
+  .banco-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+  }
+  h1 span { color: var(--accent); }
+
+  .progress-block { text-align: right; min-width: 140px; }
+  .progress-label { font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .progress-bar-wrap { background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; margin-bottom: 6px; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 4px; transition: width .4s ease; width: 0%; }
+  .progress-pct { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--accent2); }
+
+  /* Actions */
+  .top-actions { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: 1px solid;
+    transition: all .2s;
+    text-transform: uppercase;
+  }
+  .btn-primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  .btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+  .btn-outline { background: transparent; color: var(--text-muted); border-color: var(--border); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+
+  /* Sections */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .section:hover { border-color: #2a3e5e; }
+  .section.completed { border-color: var(--accent2); }
+
+  .section-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,194,255,.1);
+    border: 1px solid var(--accent);
+    padding: 2px 8px;
+    border-radius: 3px;
+    min-width: 36px;
+    text-align: center;
+  }
+  .section-title { font-weight: 600; font-size: 14px; flex: 1; }
+  .section-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .section-toggle { color: var(--text-muted); font-size: 14px; transition: transform .2s; }
+  .section.open .section-toggle { transform: rotate(180deg); }
+
+  .section-body { display: none; padding: 20px; }
+  .section.open .section-body { display: block; }
+
+  /* Data fields */
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-size: 11px; font-family: var(--mono); color: var(--text-muted); letter-spacing: .5px; text-transform: uppercase; }
+  input[type="text"], input[type="email"], input[type="date"], select, textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 8px 12px;
+    transition: border-color .2s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 70px; }
+  select option { background: var(--surface); }
+
+  /* Checklist items */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 5px;
+    margin-bottom: 6px;
+    background: rgba(255,255,255,.02);
+    border: 1px solid transparent;
+    transition: all .2s;
+    cursor: pointer;
+  }
+  .checklist li:hover { border-color: var(--border); background: rgba(255,255,255,.04); }
+  .checklist li.checked { background: rgba(0,255,153,.04); border-color: rgba(0,255,153,.2); }
+  .checklist li.checked .item-text { color: var(--text-muted); text-decoration: line-through; }
+
+  .custom-check {
+    width: 18px; height: 18px; min-width: 18px;
+    border: 2px solid var(--border);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+    transition: all .2s;
+    font-size: 11px;
+  }
+  .checklist li.checked .custom-check {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: var(--bg);
+  }
+  .item-text { font-size: 13px; line-height: 1.5; flex: 1; }
+  .item-note { font-size: 11px; color: var(--warn); font-family: var(--mono); display: block; margin-top: 3px; }
+
+  /* Dividers */
+  .sub-title { font-size: 12px; font-family: var(--mono); color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin: 18px 0 10px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+
+  /* Print */
+  .print-info { font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-top: 30px; text-align: center; }
+
+  /* Tag badge */
+  .tag { display: inline-block; font-size: 10px; font-family: var(--mono); padding: 2px 7px; border-radius: 3px; margin-left: 6px; }
+  .tag-warn { background: rgba(255,184,0,.15); color: var(--warn); border: 1px solid rgba(255,184,0,.3); }
+  .tag-danger { background: rgba(255,77,106,.15); color: var(--danger); border: 1px solid rgba(255,77,106,.3); }
+
+  /* ── REPORT MODAL ── */
+  #reportModal {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.85);
+    display: none; align-items: flex-start; justify-content: center;
+    z-index: 9997; padding: 30px 16px; overflow-y: auto;
+  }
+  #reportModal.open { display: flex; }
+  .report-box {
+    background: #fff; color: #111;
+    border-radius: 8px;
+    width: 100%; max-width: 760px;
+    padding: 48px 52px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    position: relative;
+  }
+  .report-close {
+    position: absolute; top: 16px; right: 20px;
+    background: transparent; border: none;
+    font-size: 20px; cursor: pointer; color: #999;
+  }
+  .report-close:hover { color: #111; }
+  .rpt-header { border-bottom: 3px solid #0a2a5e; padding-bottom: 18px; margin-bottom: 28px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
+  .rpt-logo { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 2px; color: #0a2a5e; text-transform: uppercase; margin-bottom: 4px; }
+  .rpt-title { font-size: 20px; font-weight: 700; color: #0a2a5e; }
+  .rpt-meta { text-align: right; font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: #666; line-height: 1.7; }
+  .rpt-section { margin-bottom: 26px; }
+  .rpt-section-title {
+    font-size: 11px; font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: #fff; background: #0a2a5e;
+    padding: 5px 12px; border-radius: 3px; margin-bottom: 12px;
+    display: inline-block;
+  }
+  .rpt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+  .rpt-field { border-bottom: 1px solid #e5e7eb; padding-bottom: 5px; }
+  .rpt-label { font-size: 10px; color: #888; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .5px; }
+  .rpt-value { font-size: 13px; color: #111; font-weight: 500; min-height: 18px; }
+  .rpt-value.empty { color: #ccc; font-style: italic; font-weight: 400; }
+  .rpt-obs { background: #f8f9fa; border-left: 3px solid #0a2a5e; padding: 10px 14px; font-size: 13px; color: #333; border-radius: 0 4px 4px 0; white-space: pre-wrap; }
+  /* checklist table */
+  .rpt-cl-group { margin-bottom: 14px; }
+  .rpt-cl-group-title { font-size: 11px; font-weight: 600; color: #0a2a5e; font-family: 'IBM Plex Mono', monospace; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+  .rpt-cl-item { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; padding: 4px 0; border-bottom: 1px solid #f0f0f0; }
+  .rpt-cl-item:last-child { border-bottom: none; }
+  .rpt-cl-icon { font-size: 13px; min-width: 18px; margin-top: 1px; }
+  .rpt-cl-text { color: #333; line-height: 1.4; }
+  .rpt-cl-text.pending { color: #bbb; }
+  /* summary bar */
+  .rpt-summary { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  .rpt-stat { flex: 1; min-width: 110px; background: #f4f6fb; border-radius: 6px; padding: 12px 16px; text-align: center; }
+  .rpt-stat-num { font-size: 24px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+  .rpt-stat-num.ok { color: #16a34a; }
+  .rpt-stat-num.warn { color: #d97706; }
+  .rpt-stat-num.info { color: #0a2a5e; }
+  .rpt-stat-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+  /* footer */
+  .rpt-footer { border-top: 1px solid #e5e7eb; padding-top: 14px; margin-top: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .rpt-footer-info { font-size: 10px; font-family: 'IBM Plex Mono', monospace; color: #aaa; }
+  .rpt-print-btn {
+    padding: 9px 22px; background: #0a2a5e; color: #fff;
+    border: none; border-radius: 4px; font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; font-weight: 600; letter-spacing: 1px;
+    cursor: pointer; text-transform: uppercase;
+  }
+  .rpt-print-btn:hover { background: #0d3880; }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .btn, .top-actions, #loginOverlay, #adminModal { display: none !important; }
+    .section-body { display: block !important; }
+    input, textarea, select { border: 1px solid #ccc; }
+    #reportModal { display: none !important; }
+  }
+  @media print and (.print-report) {
+    #reportModal { display: block !important; position: static !important; padding: 0 !important; }
+    .report-box { box-shadow: none; border-radius: 0; }
+  }
+
+  /* ── LOGIN OVERLAY ── */
+  #loginOverlay {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999;
+  }
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 40px 36px;
+    width: 100%; max-width: 380px;
+    box-shadow: 0 0 60px rgba(0,194,255,.12);
+  }
+  .login-logo { font-family: var(--mono); font-size: 10px; letter-spacing: 3px; color: var(--accent); margin-bottom: 6px; }
+  .login-title { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 28px; }
+  .login-title span { color: var(--accent); }
+  .login-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .login-field label { font-family: var(--mono); font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+  .login-field input {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 4px; color: var(--text);
+    font-family: var(--mono); font-size: 13px;
+    padding: 10px 14px; outline: none; transition: border-color .2s;
+    width: 100%;
+  }
+  .login-field input:focus { border-color: var(--accent); }
+  .login-btn {
+    width: 100%; padding: 11px;
+    background: var(--accent); color: var(--bg);
+    border: none; border-radius: 4px;
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer; margin-top: 8px; transition: background .2s;
+  }
+  .login-btn:hover { background: var(--accent2); }
+  .login-error {
+    font-family: var(--mono); font-size: 11px; color: var(--danger);
+    background: rgba(255,77,106,.08); border: 1px solid rgba(255,77,106,.25);
+    border-radius: 4px; padding: 8px 12px; margin-top: 12px;
+    display: none; text-align: center;
+  }
+
+  /* ── USER BADGE in header ── */
+  .user-badge {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 12px; color: var(--accent2);
+  }
+  .user-badge span { color: var(--text-muted); font-size: 11px; }
+  .btn-sm { padding: 5px 12px; font-size: 11px; }
+
+  /* ── ADMIN PANEL MODAL ── */
+  #adminModal {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    display: none; align-items: center; justify-content: center;
+    z-index: 9998;
+  }
+  #adminModal.open { display: flex; }
+  .admin-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 30px;
+    width: 100%; max-width: 480px;
+    max-height: 80vh; overflow-y: auto;
+  }
+  .admin-title { font-size: 15px; font-weight: 700; margin-bottom: 20px; color: #fff; }
+  .admin-title span { color: var(--accent); font-family: var(--mono); }
+  .user-list { list-style: none; margin-bottom: 20px; }
+  .user-list li {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border-radius: 5px;
+    background: var(--surface2); border: 1px solid var(--border);
+    margin-bottom: 6px; font-family: var(--mono); font-size: 12px;
+  }
+  .user-list li .u-info { color: var(--text); }
+  .user-list li .u-role { color: var(--accent); font-size: 10px; }
+  .user-list li .u-del {
+    background: transparent; border: 1px solid var(--danger);
+    color: var(--danger); border-radius: 3px; font-size: 11px;
+    padding: 3px 8px; cursor: pointer; font-family: var(--mono);
+    transition: all .2s;
+  }
+  .user-list li .u-del:hover { background: var(--danger); color: #fff; }
+  .add-user-form { display: flex; flex-direction: column; gap: 10px; }
+  .add-user-form .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .add-user-form input, .add-user-form select {
+    flex: 1; min-width: 120px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 4px; color: var(--text);
+    font-family: var(--mono); font-size: 12px;
+    padding: 8px 10px; outline: none;
+  }
+  .add-user-form input:focus, .add-user-form select:focus { border-color: var(--accent); }
+  .add-msg { font-family: var(--mono); font-size: 11px; margin-top: 6px; min-height: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ══ REPORT MODAL ══ -->
+<div id="reportModal">
+  <div class="report-box" id="reportContent">
+    <button class="report-close" onclick="closeReport()">✕</button>
+    <!-- contenido generado dinámicamente -->
+  </div>
+</div>
+
+<!-- ══ LOGIN OVERLAY ══ -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <div class="login-logo">▸ BANCOESTADO — SOPORTE TI</div>
+    <div class="login-title">Acceso al <span>Sistema</span></div>
+    <div class="login-field">
+      <label>Usuario</label>
+      <input type="text" id="loginUser" placeholder="Tu usuario" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-field">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Iniciar sesión →</button>
+    <div class="login-error" id="loginError">Usuario o contraseña incorrectos.</div>
+  </div>
+</div>
+
+<!-- ══ ADMIN MODAL ══ -->
+<div id="adminModal">
+  <div class="admin-box">
+    <div class="admin-title">⚙ Gestión de <span>Usuarios</span></div>
+    <ul class="user-list" id="userList"></ul>
+    <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;">Agregar nuevo usuario</div>
+    <div class="add-user-form">
+      <div class="row">
+        <input type="text" id="newUser" placeholder="Nombre de usuario">
+        <input type="password" id="newPass" placeholder="Contraseña">
+      </div>
+      <div class="row">
+        <select id="newRole">
+          <option value="tecnico">Técnico</option>
+          <option value="admin">Administrador</option>
+        </select>
+        <button class="btn btn-primary btn-sm" style="flex:1;min-width:100px" onclick="addUser()">+ Agregar</button>
+      </div>
+      <div class="add-msg" id="addMsg"></div>
+    </div>
+    <div style="margin-top:20px;text-align:right">
+      <button class="btn btn-outline btn-sm" onclick="closeAdmin()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="header">
+  <div class="header-left">
+    <div class="banco-tag">▸ BancoEstado — Soporte TI</div>
+    <h1>Checklist <span>Renovación</span> de Equipos</h1>
+  </div>
+  <div class="progress-block">
+    <div id="userBadge" class="user-badge" style="margin-bottom:10px;justify-content:flex-end;display:none">
+      <span>conectado como</span>
+      <strong id="currentUserLabel"></strong>
+      <button class="btn btn-outline btn-sm" id="adminBtn" onclick="openAdmin()" style="display:none">⚙ Usuarios</button>
+      <button class="btn btn-outline btn-sm" onclick="doLogout()">Salir</button>
+    </div>
+    <div class="progress-label">PROGRESO GENERAL</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progBar"></div></div>
+    <div class="progress-pct" id="progPct">0%</div>
+  </div>
+</div>
+
+<div class="top-actions">
+  <button class="btn btn-primary" onclick="generarInforme()">📋 Generar Informe</button>
+  <button class="btn btn-outline" onclick="imprimirFormulario()">⎙ Imprimir / PDF</button>
+  <button class="btn btn-outline" onclick="expandAll()">↓ Expandir todo</button>
+  <button class="btn btn-outline" onclick="collapseAll()">↑ Colapsar todo</button>
+  <button class="btn btn-danger" onclick="resetForm()">✕ Reiniciar</button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 1: DATOS GENERALES
+════════════════════════════════════════════════ -->
+<div class="section open" id="s1">
+  <div class="section-header" onclick="toggleSection('s1')">
+    <span class="section-num">01</span>
+    <span class="section-title">Datos Generales de la Intervención</span>
+    <span class="section-badge" id="badge-s1">0/5</span>
+    <span class="section-toggle">▾</span>
+  </div>
+  <div class="section-body">
+    <div class="field-grid">
+      <div class="field">
+        <label>Fecha de intervención</label>
+        <input type="date" id="fecha" oninput="updateBadge('s1')">
+      </div>
+      <div class="field">
+        <label>Técnico responsable</label>
+        <input type="text" id="tecnico" placeholder="Nombre del técnico" oninput="updateBadge('s1')">
+      </div>
+      <div class="field">
+        <label>Celular / contacto técnico</label>
+        <input type="text" id="celular_tec" placeholder="+56 9 XXXX XXXX" oninput="updateBadge('s1')">
+      </div>
+      <div class="field">
+        <label>Localidad / Sucursal</label>
+        <input type="text" id="localidad" placeholder="Ej: Sucursal Principal" oninput="updateBadge('s1')">
+      </div>
+      <div class="field">
+        <label>Dirección</label>
+        <input type="text" id="direccion" placeholder="Ej: Morande 25" oninput="updateBadge('s1')">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 2: DATOS DEL USUARIO
+════════════════════════════════════════════════ -->
+<div class="section open" id="s2">
+  <div class="section-header" onclick="toggleSection('s2')">
+    <span class="section-num">02</span>
+    <span class="section-title">Datos del Usuario</span>
+    <span class="section-badge" id="badge-s2">0/3</span>
+    <span class="section-toggle">▾</span>
+  </div>
+  <div class="section-body">
+    <div class="field-grid">
+      <div class="field">
+        <label>Nombre completo del usuario</label>
+        <input type="text" id="nombre_usuario" placeholder="Nombre Apellido" oninput="updateBadge('s2')">
+      </div>
+      <div class="field">
+        <label>Correo corporativo</label>
+        <input type="email" id="email_usuario" placeholder="usuario@bancoestado.cl" oninput="updateBadge('s2')">
+      </div>
+      <div class="field">
+        <label>ID de usuario (dominio)</label>
+        <input type="text" id="id_usuario" placeholder="Ej: jperez" oninput="updateBadge('s2')">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 3: EQUIPO RETIRADO
+════════════════════════════════════════════════ -->
+<div class="section open" id="s3">
+  <div class="section-header" onclick="toggleSection('s3')">
+    <span class="section-num">03</span>
+    <span class="section-title">Datos del Equipo Retirado</span>
+    <span class="section-badge" id="badge-s3">0/7</span>
+    <span class="section-toggle">▾</span>
+  </div>
+  <div class="section-body">
+    <div class="field-grid">
+      <div class="field">
+        <label>Nombre de máquina (host)</label>
+        <input type="text" id="host_retirado" placeholder="Ej: N10-S001-PL001" oninput="updateBadge('s3')">
+      </div>
+      <div class="field">
+        <label>Dirección IP</label>
+        <input type="text" id="ip_retirado" placeholder="192.168.X.X" oninput="updateBadge('s3')">
+      </div>
+      <div class="field">
+        <label>Marca / Modelo</label>
+        <input type="text" id="modelo_retirado" placeholder="Ej: HP EliteBook 840 G3" oninput="updateBadge('s3')">
+      </div>
+      <div class="field">
+        <label>Número de serie</label>
+        <input type="text" id="serie_retirado" placeholder="S/N del equipo" oninput="updateBadge('s3')">
+      </div>
+      <div class="field">
+        <label>Número de inventario / activo</label>
+        <input type="text" id="inventario_retirado" placeholder="Nº activo BancoEstado" oninput="updateBadge('s3')">
+      </div>
+      <div class="field">
+        <label>Sistema operativo</label>
+        <input type="text" id="so_retirado" placeholder="Ej: Windows 10 64-bit" oninput="updateBadge('s3')">
+      </div>
+      <div class="field">
+        <label>Estado del equipo retirado</label>
+        <select id="estado_retirado" onchange="updateBadge('s3')">
+          <option value="">— Seleccionar —</option>
+          <option>Funcional – cambio programado</option>
+          <option>Falla de hardware</option>
+          <option>Falla de software</option>
+          <option>Obsoleto</option>
+          <option>Otro</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Observaciones del equipo retirado</label>
+      <textarea id="obs_retirado" placeholder="Detalles adicionales del estado, periféricos, etc."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 4: EQUIPO INSTALADO
+════════════════════════════════════════════════ -->
+<div class="section open" id="s4">
+  <div class="section-header" onclick="toggleSection('s4')">
+    <span class="section-num">04</span>
+    <span class="section-title">Datos del Equipo Instalado</span>
+    <span class="section-badge" id="badge-s4">0/7</span>
+    <span class="section-toggle">▾</span>
+  </div>
+  <div class="section-body">
+    <div class="field-grid">
+      <div class="field">
+        <label>Nombre de máquina (host nuevo)</label>
+        <input type="text" id="host_nuevo" placeholder="Ej: N11-S001-PL001" oninput="updateBadge('s4')">
+      </div>
+      <div class="field">
+        <label>Dirección IP asignada</label>
+        <input type="text" id="ip_nuevo" placeholder="192.168.X.X" oninput="updateBadge('s4')">
+      </div>
+      <div class="field">
+        <label>Marca / Modelo</label>
+        <input type="text" id="modelo_nuevo" placeholder="Ej: HP EliteBook 840 G5" oninput="updateBadge('s4')">
+      </div>
+      <div class="field">
+        <label>Número de serie</label>
+        <input type="text" id="serie_nuevo" placeholder="S/N del equipo nuevo" oninput="updateBadge('s4')">
+      </div>
+      <div class="field">
+        <label>Número de inventario / activo</label>
+        <input type="text" id="inventario_nuevo" placeholder="Nº activo BancoEstado" oninput="updateBadge('s4')">
+      </div>
+      <div class="field">
+        <label>Sistema operativo</label>
+        <input type="text" id="so_nuevo" placeholder="Ej: Windows 11 64-bit" oninput="updateBadge('s4')">
+      </div>
+      <div class="field">
+        <label>Dirección MAC</label>
+        <input type="text" id="mac_nuevo" placeholder="XX:XX:XX:XX:XX:XX" oninput="updateBadge('s4')">
+      </div>
+    </div>
+    <div class="field">
+      <label>Aplicaciones especiales solicitadas (ADIS)</label>
+      <textarea id="apps_nuevo" placeholder="Ej: Pantalla administrativa, Mercado de capitales, Finesse..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 5: CHECKLIST DE PROCEDIMIENTO
+════════════════════════════════════════════════ -->
+<div class="section open" id="s5">
+  <div class="section-header" onclick="toggleSection('s5')">
+    <span class="section-num">05</span>
+    <span class="section-title">Checklist de Procedimiento</span>
+    <span class="section-badge" id="badge-s5">0/0</span>
+    <span class="section-toggle">▾</span>
+  </div>
+  <div class="section-body">
+
+    <div class="sub-title">▸ Pre-instalación</div>
+    <ul class="checklist" id="cl-pre">
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">
+          Verificar que el usuario realizó respaldo en OneDrive
+          <span class="item-note">⚠ NO continuar si el usuario no ha hecho respaldo en la nube.</span>
+        </span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Confirmar que el equipo nuevo viene ingresado en dominio con nombre de máquina correcto</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Verificar que el equipo nuevo viene con perfil precargado de E-cuenta</span>
+      </li>
+    </ul>
+
+    <div class="sub-title">▸ Configuración básica</div>
+    <ul class="checklist" id="cl-config">
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Sincronización de OneDrive: usuario ingresa su mail para sincronizar archivos del equipo antiguo al nuevo</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Configuración de Outlook: usuario coloca email y contraseña para sincronizar correo electrónico</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Forzar actualización de políticas del dominio desde cuenta T2 (gpupdate /force)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Verificar acceso a D:\temp\ y carpetas de instaladores (Aplicaciones, Procedimiento)</span>
+      </li>
+    </ul>
+
+    <div class="sub-title">▸ Biometría y periféricos</div>
+    <ul class="checklist" id="cl-bio">
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Instalación driver Huellero Secugen (SecuGen USB Driver v7.1)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Huellero Secugen visible y correcto en Administrador de dispositivos</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Instalación driver Lector de Cédulas OMNIKEY (5021/5022/5421/5422 según modelo)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Lector de cédulas visible en Administrador de dispositivos</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Instalación driver Lector de Barra Xenon 1900 (Honeywell HSM USB Serial – versión correcta)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Lector de barra toma COM9 correctamente (desconectar y reconectar)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Escanear código 2 para activar pistola lectora</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Instalación driver Lumidigm v302 (64-bit primero, luego service package)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Lumidigm muestra luz azul/blanca al conectar (funcional)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Instalación driver SPF – Barpos Tablet de Firma W10</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Actualizar controlador USB API desde Administrador de dispositivos (SiUSBXp.inf)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Instalación CheckIdBioSvdcSetup (SOLEM) y reinicio del equipo</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Instalación config BEME (CheckIdBioSvdcSetup_x86-Beme-hipo-config)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Copiar carpeta Mantenedor a D:\ y configurar biometría en ConfigSocketV1</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Pruebas de biometría desde cuenta de usuario (NO desde administrador)</span>
+      </li>
+    </ul>
+
+    <div class="sub-title">▸ BitLocker (si aplica)</div>
+    <ul class="checklist" id="cl-bit">
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Verificar TPM habilitado (v1.2 o 2.0) y arranque seguro UEFI activo</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Habilitar WinRE si es necesario (reagentc /enable)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Activar BitLocker en disco C:\ y guardar clave en cuenta Azure AD</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Activar BitLocker en disco D:\</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Verificar avance de cifrado con manage-bde –status (debe llegar a 100%)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Incorporar equipo en grupo Azure BECH_Intune_CifradoBitlocker</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Validar estado de cifrado en plataforma Intune (después de 24 hrs)</span>
+      </li>
+    </ul>
+
+    <div class="sub-title">▸ Máquina virtual 32-bit (si aplica)</div>
+    <ul class="checklist" id="cl-vm">
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Habilitar Hyper-V en características de Windows</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Copiar carpeta VMCOMEXORIGINAL a D:\ del equipo</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Crear carpeta en D:\ con nombre V32-XXXXXX (reemplazando N10/W10/W11)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Solicitar excepción a DL Telecomunicaciones (nombre equipo, IP, MAC físico y virtual)
+          <span class="item-note">⚠ Desinstalar Cisco AnyConnect antes de crear conmutador virtual.</span>
+        </span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Importar VM en Hyper-V (opción: Copiar la máquina virtual – identificador único nuevo)</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Cambiar nombre de la VM a V32-XXXXXX</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Crear conmutador virtual externo "Conexion BANCO" y asignarlo a la VM</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Dar permisos Hyper-V al ID de usuario en Administración de equipos</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Crear acceso directo en escritorio: vmconnect.exe localhost "V32-XXXXXX"</span>
+      </li>
+    </ul>
+
+    <div class="sub-title">▸ Requerimientos ADIS</div>
+    <ul class="checklist" id="cl-adis">
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Enviar plantilla de requerimiento a grupo BECH si se requieren apps adicionales (Finesse, Mercado de Capitales, Pantalla Administrativa, etc.)</span>
+      </li>
+    </ul>
+
+    <div class="sub-title">▸ Validación final</div>
+    <ul class="checklist" id="cl-final">
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Usuario valida acceso a aplicaciones corporativas</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Usuario valida correo en Outlook</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Usuario valida acceso a OneDrive y archivos sincronizados</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Prueba funcional completa de biometría desde cuenta de usuario</span>
+      </li>
+      <li onclick="toggleCheck(this)">
+        <div class="custom-check">✓</div>
+        <span class="item-text">Equipo retirado etiquetado y entregado a bodega</span>
+      </li>
+    </ul>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECCIÓN 6: OBSERVACIONES FINALES
+════════════════════════════════════════════════ -->
+<div class="section" id="s6">
+  <div class="section-header" onclick="toggleSection('s6')">
+    <span class="section-num">06</span>
+    <span class="section-title">Observaciones y Firma</span>
+    <span class="section-badge" id="badge-s6"></span>
+    <span class="section-toggle">▾</span>
+  </div>
+  <div class="section-body">
+    <div class="field" style="margin-bottom:16px">
+      <label>Observaciones generales del técnico</label>
+      <textarea id="obs_finales" rows="4" placeholder="Incidencias, pendientes, comentarios relevantes del proceso..."></textarea>
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Firma técnico</label>
+        <input type="text" id="firma_tec" placeholder="Nombre y firma digital">
+      </div>
+      <div class="field">
+        <label>Conformidad usuario</label>
+        <select id="conformidad">
+          <option value="">— Estado —</option>
+          <option>✓ Conforme</option>
+          <option>⚠ Pendiente validación</option>
+          <option>✕ No conforme</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="print-info">
+  Proyecto Renovación de Equipos – BancoEstado &nbsp;|&nbsp; Generado el <span id="fecha_generado"></span>
+</div>
+
+<script>
+  // Fecha de generación
+  document.getElementById('fecha_generado').textContent = new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'});
+
+  // ── USER STORE ──
+  const DEFAULT_USERS = [
+    { user: 'Elopez', pass: 'admin123', role: 'admin' }
+  ];
+
+  function getUsers() {
+    try {
+      const raw = localStorage.getItem('be_users');
+      return raw ? JSON.parse(raw) : DEFAULT_USERS;
+    } catch { return DEFAULT_USERS; }
+  }
+  function saveUsers(arr) {
+    localStorage.setItem('be_users', JSON.stringify(arr));
+  }
+  // Seed defaults if nothing stored
+  if (!localStorage.getItem('be_users')) saveUsers(DEFAULT_USERS);
+
+  // ── SESSION ──
+  let currentUser = null;
+
+  function doLogin() {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    const users = getUsers();
+    const found = users.find(x => x.user.toLowerCase() === u.toLowerCase() && x.pass === p);
+    if (found) {
+      currentUser = found;
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('userBadge').style.display = 'flex';
+      document.getElementById('currentUserLabel').textContent = found.user;
+      if (found.role === 'admin') document.getElementById('adminBtn').style.display = 'inline-block';
+      document.getElementById('loginError').style.display = 'none';
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+      document.getElementById('loginPass').value = '';
+    }
+  }
+
+  function doLogout() {
+    currentUser = null;
+    document.getElementById('loginOverlay').style.display = 'flex';
+    document.getElementById('userBadge').style.display = 'none';
+    document.getElementById('adminBtn').style.display = 'none';
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+  }
+
+  // ── ADMIN PANEL ──
+  function openAdmin() {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    renderUserList();
+    document.getElementById('adminModal').classList.add('open');
+  }
+  function closeAdmin() {
+    document.getElementById('adminModal').classList.remove('open');
+    document.getElementById('addMsg').textContent = '';
+  }
+
+  function renderUserList() {
+    const users = getUsers();
+    const ul = document.getElementById('userList');
+    ul.innerHTML = '';
+    users.forEach((u, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <div>
+          <span class="u-info">${u.user}</span>
+          <span class="u-role"> — ${u.role === 'admin' ? '★ Admin' : 'Técnico'}</span>
+        </div>
+        ${users.length > 1 ? `<button class="u-del" onclick="delUser(${i})">✕ Eliminar</button>` : '<span style="font-size:10px;color:var(--text-muted)">único</span>'}
+      `;
+      ul.appendChild(li);
+    });
+  }
+
+  function addUser() {
+    const u = document.getElementById('newUser').value.trim();
+    const p = document.getElementById('newPass').value;
+    const r = document.getElementById('newRole').value;
+    const msg = document.getElementById('addMsg');
+    if (!u || !p) { msg.style.color = 'var(--danger)'; msg.textContent = '⚠ Completa usuario y contraseña.'; return; }
+    const users = getUsers();
+    if (users.find(x => x.user.toLowerCase() === u.toLowerCase())) {
+      msg.style.color = 'var(--danger)'; msg.textContent = '⚠ Ese usuario ya existe.'; return;
+    }
+    users.push({ user: u, pass: p, role: r });
+    saveUsers(users);
+    document.getElementById('newUser').value = '';
+    document.getElementById('newPass').value = '';
+    msg.style.color = 'var(--accent2)';
+    msg.textContent = `✓ Usuario "${u}" agregado correctamente.`;
+    renderUserList();
+  }
+
+  function delUser(idx) {
+    const users = getUsers();
+    if (users.length <= 1) return;
+    const name = users[idx].user;
+    if (!confirm(`¿Eliminar al usuario "${name}"?`)) return;
+    users.splice(idx, 1);
+    saveUsers(users);
+    renderUserList();
+  }
+
+  // ── SECCIONES ──
+  function toggleSection(id) {
+    const s = document.getElementById(id);
+    s.classList.toggle('open');
+  }
+  function expandAll() { document.querySelectorAll('.section').forEach(s => s.classList.add('open')); }
+  function collapseAll() { document.querySelectorAll('.section').forEach(s => s.classList.remove('open')); }
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    updateAllProgress();
+  }
+
+  const sectionFields = {
+    s1: ['fecha','tecnico','celular_tec','localidad','direccion'],
+    s2: ['nombre_usuario','email_usuario','id_usuario'],
+    s3: ['host_retirado','ip_retirado','modelo_retirado','serie_retirado','inventario_retirado','so_retirado','estado_retirado'],
+    s4: ['host_nuevo','ip_nuevo','modelo_nuevo','serie_nuevo','inventario_nuevo','so_nuevo','mac_nuevo'],
+  };
+
+  function updateBadge(sId) {
+    const fields = sectionFields[sId];
+    if (!fields) return;
+    const filled = fields.filter(id => {
+      const el = document.getElementById(id);
+      return el && el.value.trim() !== '';
+    }).length;
+    document.getElementById('badge-' + sId).textContent = filled + '/' + fields.length;
+    updateAllProgress();
+  }
+
+  function updateAllProgress() {
+    let totalFields = 0, filledFields = 0;
+    Object.values(sectionFields).forEach(arr => {
+      arr.forEach(id => {
+        totalFields++;
+        const el = document.getElementById(id);
+        if (el && el.value.trim() !== '') filledFields++;
+      });
+    });
+    const allItems = document.querySelectorAll('.checklist li');
+    const checkedItems = document.querySelectorAll('.checklist li.checked');
+    document.getElementById('badge-s5').textContent = checkedItems.length + '/' + allItems.length;
+    const total = totalFields + allItems.length;
+    const done = filledFields + checkedItems.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('progBar').style.width = pct + '%';
+    document.getElementById('progPct').textContent = pct + '%';
+    Object.keys(sectionFields).forEach(sId => {
+      const fields = sectionFields[sId];
+      const all = fields.every(id => {
+        const el = document.getElementById(id);
+        return el && el.value.trim() !== '';
+      });
+      document.getElementById(sId).classList.toggle('completed', all);
+    });
+  }
+
+  function imprimirFormulario() { window.print(); }
+
+  function closeReport() {
+    document.getElementById('reportModal').classList.remove('open');
+  }
+
+  function v(id) {
+    const el = document.getElementById(id);
+    if (!el) return '';
+    return el.value.trim();
+  }
+
+  function generarInforme() {
+    const allItems = document.querySelectorAll('.checklist li');
+    const checkedItems = document.querySelectorAll('.checklist li.checked');
+    const total = allItems.length;
+    const done = checkedItems.length;
+    const pending = total - done;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    const now = new Date();
+    const fechaInforme = now.toLocaleDateString('es-CL', {day:'2-digit', month:'long', year:'numeric'});
+    const horaInforme = now.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'});
+
+    // Agrupar checklist items por sección
+    const groups = [
+      { id: 'cl-pre',   label: 'Pre-instalación' },
+      { id: 'cl-config',label: 'Configuración básica' },
+      { id: 'cl-bio',   label: 'Biometría y periféricos' },
+      { id: 'cl-bit',   label: 'BitLocker' },
+      { id: 'cl-vm',    label: 'Máquina virtual 32-bit' },
+      { id: 'cl-adis',  label: 'Requerimientos ADIS' },
+      { id: 'cl-final', label: 'Validación final' },
+    ];
+
+    let clHtml = '';
+    groups.forEach(g => {
+      const ul = document.getElementById(g.id);
+      if (!ul) return;
+      const items = ul.querySelectorAll('li');
+      if (!items.length) return;
+      let rows = '';
+      items.forEach(li => {
+        const checked = li.classList.contains('checked');
+        const txt = li.querySelector('.item-text') ? li.querySelector('.item-text').childNodes[0].textContent.trim() : '';
+        rows += `<div class="rpt-cl-item">
+          <span class="rpt-cl-icon">${checked ? '✅' : '⬜'}</span>
+          <span class="rpt-cl-text ${checked ? '' : 'pending'}">${txt}</span>
+        </div>`;
+      });
+      clHtml += `<div class="rpt-cl-group">
+        <div class="rpt-cl-group-title">${g.label}</div>
+        ${rows}
+      </div>`;
+    });
+
+    const estadoColor = pct === 100 ? '#16a34a' : pct >= 60 ? '#d97706' : '#dc2626';
+    const estadoLabel = pct === 100 ? '✓ COMPLETADO' : pct >= 60 ? '⚠ EN PROGRESO' : '✗ INCOMPLETO';
+
+    const html = `
+      <div class="rpt-header">
+        <div>
+          <div class="rpt-logo">▸ BancoEstado — Soporte TI</div>
+          <div class="rpt-title">Informe de Renovación de Equipo</div>
+        </div>
+        <div class="rpt-meta">
+          Generado: ${fechaInforme} ${horaInforme}<br>
+          Técnico sesión: <strong>${currentUser ? currentUser.user : '—'}</strong><br>
+          <span style="color:${estadoColor};font-weight:700">${estadoLabel}</span>
+        </div>
+      </div>
+
+      <div class="rpt-summary">
+        <div class="rpt-stat">
+          <div class="rpt-stat-num info">${pct}%</div>
+          <div class="rpt-stat-label">Completado</div>
+        </div>
+        <div class="rpt-stat">
+          <div class="rpt-stat-num ok">${done}</div>
+          <div class="rpt-stat-label">Pasos OK</div>
+        </div>
+        <div class="rpt-stat">
+          <div class="rpt-stat-num warn">${pending}</div>
+          <div class="rpt-stat-label">Pendientes</div>
+        </div>
+        <div class="rpt-stat">
+          <div class="rpt-stat-num info">${total}</div>
+          <div class="rpt-stat-label">Total pasos</div>
+        </div>
+      </div>
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">01 — Datos Generales</div>
+        <div class="rpt-grid">
+          <div class="rpt-field"><div class="rpt-label">Fecha intervención</div><div class="rpt-value ${!v('fecha')?'empty':''}">${v('fecha') || 'Sin registrar'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Técnico</div><div class="rpt-value ${!v('tecnico')?'empty':''}">${v('tecnico') || 'Sin registrar'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Celular contacto</div><div class="rpt-value ${!v('celular_tec')?'empty':''}">${v('celular_tec') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Sucursal / Localidad</div><div class="rpt-value ${!v('localidad')?'empty':''}">${v('localidad') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Dirección</div><div class="rpt-value ${!v('direccion')?'empty':''}">${v('direccion') || '—'}</div></div>
+        </div>
+      </div>
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">02 — Datos del Usuario</div>
+        <div class="rpt-grid">
+          <div class="rpt-field"><div class="rpt-label">Nombre</div><div class="rpt-value ${!v('nombre_usuario')?'empty':''}">${v('nombre_usuario') || 'Sin registrar'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Correo</div><div class="rpt-value ${!v('email_usuario')?'empty':''}">${v('email_usuario') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">ID dominio</div><div class="rpt-value ${!v('id_usuario')?'empty':''}">${v('id_usuario') || '—'}</div></div>
+        </div>
+      </div>
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">03 — Equipo Retirado</div>
+        <div class="rpt-grid">
+          <div class="rpt-field"><div class="rpt-label">Nombre host</div><div class="rpt-value ${!v('host_retirado')?'empty':''}">${v('host_retirado') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Dirección IP</div><div class="rpt-value ${!v('ip_retirado')?'empty':''}">${v('ip_retirado') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Marca / Modelo</div><div class="rpt-value ${!v('modelo_retirado')?'empty':''}">${v('modelo_retirado') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">N° de serie</div><div class="rpt-value ${!v('serie_retirado')?'empty':''}">${v('serie_retirado') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">N° inventario</div><div class="rpt-value ${!v('inventario_retirado')?'empty':''}">${v('inventario_retirado') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Sistema operativo</div><div class="rpt-value ${!v('so_retirado')?'empty':''}">${v('so_retirado') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Estado</div><div class="rpt-value ${!v('estado_retirado')?'empty':''}">${v('estado_retirado') || '—'}</div></div>
+        </div>
+        ${v('obs_retirado') ? `<div style="margin-top:10px"><div class="rpt-label" style="margin-bottom:5px">Observaciones</div><div class="rpt-obs">${v('obs_retirado')}</div></div>` : ''}
+      </div>
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">04 — Equipo Instalado</div>
+        <div class="rpt-grid">
+          <div class="rpt-field"><div class="rpt-label">Nombre host</div><div class="rpt-value ${!v('host_nuevo')?'empty':''}">${v('host_nuevo') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Dirección IP</div><div class="rpt-value ${!v('ip_nuevo')?'empty':''}">${v('ip_nuevo') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Marca / Modelo</div><div class="rpt-value ${!v('modelo_nuevo')?'empty':''}">${v('modelo_nuevo') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">N° de serie</div><div class="rpt-value ${!v('serie_nuevo')?'empty':''}">${v('serie_nuevo') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">N° inventario</div><div class="rpt-value ${!v('inventario_nuevo')?'empty':''}">${v('inventario_nuevo') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Sistema operativo</div><div class="rpt-value ${!v('so_nuevo')?'empty':''}">${v('so_nuevo') || '—'}</div></div>
+          <div class="rpt-field"><div class="rpt-label">Dirección MAC</div><div class="rpt-value ${!v('mac_nuevo')?'empty':''}">${v('mac_nuevo') || '—'}</div></div>
+        </div>
+        ${v('apps_nuevo') ? `<div style="margin-top:10px"><div class="rpt-label" style="margin-bottom:5px">Apps ADIS solicitadas</div><div class="rpt-obs">${v('apps_nuevo')}</div></div>` : ''}
+      </div>
+
+      <div class="rpt-section">
+        <div class="rpt-section-title">05 — Detalle del Procedimiento</div>
+        ${clHtml}
+      </div>
+
+      ${v('obs_finales') || v('conformidad') ? `
+      <div class="rpt-section">
+        <div class="rpt-section-title">06 — Observaciones y Conformidad</div>
+        ${v('obs_finales') ? `<div style="margin-bottom:12px"><div class="rpt-label" style="margin-bottom:5px">Observaciones técnico</div><div class="rpt-obs">${v('obs_finales')}</div></div>` : ''}
+        ${v('conformidad') ? `<div class="rpt-field" style="max-width:260px"><div class="rpt-label">Conformidad usuario</div><div class="rpt-value">${v('conformidad')}</div></div>` : ''}
+        ${v('firma_tec') ? `<div class="rpt-field" style="max-width:260px;margin-top:10px"><div class="rpt-label">Firma técnico</div><div class="rpt-value">${v('firma_tec')}</div></div>` : ''}
+      </div>` : ''}
+
+      <div class="rpt-footer">
+        <div class="rpt-footer-info">
+          Proyecto Renovación de Equipos · BancoEstado<br>
+          Doc generado: ${fechaInforme} ${horaInforme} · Operador: ${currentUser ? currentUser.user : '—'}
+        </div>
+        <button class="rpt-print-btn" onclick="imprimirInforme()">⎙ Imprimir / PDF</button>
+      </div>
+    `;
+
+    document.getElementById('reportContent').innerHTML = `<button class="report-close" onclick="closeReport()">✕</button>` + html;
+    document.getElementById('reportModal').classList.add('open');
+  }
+
+  function imprimirInforme() {
+    const content = document.getElementById('reportContent').innerHTML;
+    const win = window.open('', '_blank', 'width=900,height=700');
+    win.document.write(`<!DOCTYPE html><html lang="es"><head>
+      <meta charset="UTF-8">
+      <title>Informe Renovación – BancoEstado</title>
+      <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+      <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'IBM Plex Sans',sans-serif;background:#fff;color:#111;padding:40px 52px}
+        .report-close{display:none}
+        .rpt-header{border-bottom:3px solid #0a2a5e;padding-bottom:18px;margin-bottom:28px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+        .rpt-logo{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;color:#0a2a5e;text-transform:uppercase;margin-bottom:4px}
+        .rpt-title{font-size:20px;font-weight:700;color:#0a2a5e}
+        .rpt-meta{text-align:right;font-size:11px;font-family:'IBM Plex Mono',monospace;color:#666;line-height:1.7}
+        .rpt-section{margin-bottom:26px}
+        .rpt-section-title{font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:#fff;background:#0a2a5e;padding:5px 12px;border-radius:3px;margin-bottom:12px;display:inline-block}
+        .rpt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
+        .rpt-field{border-bottom:1px solid #e5e7eb;padding-bottom:5px}
+        .rpt-label{font-size:10px;color:#888;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.5px}
+        .rpt-value{font-size:13px;color:#111;font-weight:500;min-height:18px}
+        .rpt-value.empty{color:#ccc;font-style:italic;font-weight:400}
+        .rpt-obs{background:#f8f9fa;border-left:3px solid #0a2a5e;padding:10px 14px;font-size:13px;color:#333;border-radius:0 4px 4px 0;white-space:pre-wrap}
+        .rpt-cl-group{margin-bottom:14px}
+        .rpt-cl-group-title{font-size:11px;font-weight:600;color:#0a2a5e;font-family:'IBM Plex Mono',monospace;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+        .rpt-cl-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px solid #f0f0f0}
+        .rpt-cl-item:last-child{border-bottom:none}
+        .rpt-cl-icon{font-size:13px;min-width:18px;margin-top:1px}
+        .rpt-cl-text{color:#333;line-height:1.4}
+        .rpt-cl-text.pending{color:#bbb}
+        .rpt-summary{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+        .rpt-stat{flex:1;min-width:110px;background:#f4f6fb;border-radius:6px;padding:12px 16px;text-align:center}
+        .rpt-stat-num{font-size:24px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+        .rpt-stat-num.ok{color:#16a34a}.rpt-stat-num.warn{color:#d97706}.rpt-stat-num.info{color:#0a2a5e}
+        .rpt-stat-label{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+        .rpt-footer{border-top:1px solid #e5e7eb;padding-top:14px;margin-top:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+        .rpt-footer-info{font-size:10px;font-family:'IBM Plex Mono',monospace;color:#aaa}
+        .rpt-print-btn{display:none}
+        @media print{.rpt-print-btn{display:none}}
+      </style>
+    </head><body>${content}</body></html>`);
+    win.document.close();
+    setTimeout(() => win.print(), 600);
+  }
+
+  function resetForm() {
+    if (!confirm('¿Seguro que deseas reiniciar el formulario? Se perderán todos los datos.')) return;
+    document.querySelectorAll('input, select, textarea').forEach(el => el.value = '');
+    document.querySelectorAll('.checklist li.checked').forEach(li => li.classList.remove('checked'));
+    updateAllProgress();
+    Object.keys(sectionFields).forEach(id => updateBadge(id));
+  }
+
+  Object.keys(sectionFields).forEach(id => updateBadge(id));
+  updateAllProgress();
+</script>
+</body>
+</html>
