@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Checklist Renovación de Equipos – BancoEstado</title>
+<title>Checklist Renovación de Equipos – Soporte TI</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -389,7 +389,7 @@
 <!-- ══ LOGIN OVERLAY ══ -->
 <div id="loginOverlay">
   <div class="login-box">
-    <div class="login-logo">▸ BANCOESTADO — SOPORTE TI</div>
+    <div class="login-logo">▸ SOPORTE TI — RENOVACIÓN DE EQUIPOS</div>
     <div class="login-title">Acceso al <span>Sistema</span></div>
     <div class="login-field">
       <label>Usuario</label>
@@ -399,8 +399,13 @@
       <label>Contraseña</label>
       <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
     </div>
-    <button class="login-btn" onclick="doLogin()">Iniciar sesión →</button>
+    <div class="login-field" id="loginPass2Field" style="display:none">
+      <label>Repetir contraseña</label>
+      <input type="password" id="loginPass2" placeholder="••••••••" autocomplete="new-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Iniciar sesión →</button>
     <div class="login-error" id="loginError">Usuario o contraseña incorrectos.</div>
+    <div id="loginHint" style="font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-top:12px;line-height:1.6;"></div>
   </div>
 </div>
 
@@ -432,7 +437,7 @@
 
 <div class="header">
   <div class="header-left">
-    <div class="banco-tag">▸ BancoEstado — Soporte TI</div>
+    <div class="banco-tag">▸ Soporte TI — Renovación de equipos</div>
     <h1>Checklist <span>Renovación</span> de Equipos</h1>
   </div>
   <div class="progress-block">
@@ -510,7 +515,7 @@
       </div>
       <div class="field">
         <label>Correo corporativo</label>
-        <input type="email" id="email_usuario" placeholder="usuario@bancoestado.cl" oninput="updateBadge('s2')">
+        <input type="email" id="email_usuario" placeholder="usuario@empresa.cl" oninput="updateBadge('s2')">
       </div>
       <div class="field">
         <label>ID de usuario (dominio)</label>
@@ -550,7 +555,7 @@
       </div>
       <div class="field">
         <label>Número de inventario / activo</label>
-        <input type="text" id="inventario_retirado" placeholder="Nº activo BancoEstado" oninput="updateBadge('s3')">
+        <input type="text" id="inventario_retirado" placeholder="Nº de activo fijo" oninput="updateBadge('s3')">
       </div>
       <div class="field">
         <label>Sistema operativo</label>
@@ -605,7 +610,7 @@
       </div>
       <div class="field">
         <label>Número de inventario / activo</label>
-        <input type="text" id="inventario_nuevo" placeholder="Nº activo BancoEstado" oninput="updateBadge('s4')">
+        <input type="text" id="inventario_nuevo" placeholder="Nº de activo fijo" oninput="updateBadge('s4')">
       </div>
       <div class="field">
         <label>Sistema operativo</label>
@@ -726,7 +731,7 @@
       </li>
       <li onclick="toggleCheck(this)">
         <div class="custom-check">✓</div>
-        <span class="item-text">Instalación config BEME (CheckIdBioSvdcSetup_x86-Beme-hipo-config)</span>
+        <span class="item-text">Instalación de software corporativo requerido por el cliente</span>
       </li>
       <li onclick="toggleCheck(this)">
         <div class="custom-check">✓</div>
@@ -881,47 +886,86 @@
 </div>
 
 <div class="print-info">
-  Proyecto Renovación de Equipos – BancoEstado &nbsp;|&nbsp; Generado el <span id="fecha_generado"></span>
+  Proyecto Renovación de Equipos &nbsp;|&nbsp; Generado el <span id="fecha_generado"></span>
 </div>
 
 <script>
   // Fecha de generación
+  window.addEventListener('DOMContentLoaded', () => setupLoginScreen());
   document.getElementById('fecha_generado').textContent = new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'});
 
-  // ── USER STORE ──
-  const DEFAULT_USERS = [
-    { user: 'Elopez', pass: 'admin123', role: 'admin' }
-  ];
+  // ── USER STORE (contraseñas cifradas con PBKDF2 + sal, sin usuarios por defecto) ──
+  const USERS_KEY = 'rq_users_v2';
+  localStorage.removeItem('be_users'); // elimina la versión anterior (texto plano)
 
+  const toHex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  const fromHex = hex => new Uint8Array(hex.match(/.{2}/g).map(h => parseInt(h,16)));
+  async function hashPass(pass, saltHex) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', salt: fromHex(saltHex), iterations: 150000, hash:'SHA-256' }, key, 256);
+    return toHex(bits);
+  }
+  async function makeUser(user, pass, role) {
+    const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    return { user, salt, hash: await hashPass(pass, salt), role };
+  }
   function getUsers() {
-    try {
-      const raw = localStorage.getItem('be_users');
-      return raw ? JSON.parse(raw) : DEFAULT_USERS;
-    } catch { return DEFAULT_USERS; }
+    try { const raw = localStorage.getItem(USERS_KEY); const a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; }
+    catch { return []; }
   }
   function saveUsers(arr) {
-    localStorage.setItem('be_users', JSON.stringify(arr));
+    try { localStorage.setItem(USERS_KEY, JSON.stringify(arr)); return true; }
+    catch { alert('No se pudo guardar en este navegador.'); return false; }
   }
-  // Seed defaults if nothing stored
-  if (!localStorage.getItem('be_users')) saveUsers(DEFAULT_USERS);
+  const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function setupLoginScreen() {
+    const setup = getUsers().length === 0;
+    document.getElementById('loginPass2Field').style.display = setup ? 'block' : 'none';
+    document.getElementById('loginBtn').textContent = setup ? 'Crear administrador →' : 'Iniciar sesión →';
+    document.getElementById('loginHint').textContent = setup
+      ? 'Primera vez en este navegador: crea el usuario administrador (contraseña de mínimo 8 caracteres). Se guarda solo aquí, cifrada.'
+      : '';
+    document.getElementById('loginError').style.display = 'none';
+  }
+  function showLoginError(msg) {
+    const el = document.getElementById('loginError');
+    el.textContent = msg; el.style.display = 'block';
+  }
 
   // ── SESSION ──
   let currentUser = null;
 
-  function doLogin() {
+  function enterApp(found) {
+    currentUser = found;
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('userBadge').style.display = 'flex';
+    document.getElementById('currentUserLabel').textContent = found.user;
+    document.getElementById('adminBtn').style.display = found.role === 'admin' ? 'inline-block' : 'none';
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginPass2').value = '';
+  }
+
+  async function doLogin() {
     const u = document.getElementById('loginUser').value.trim();
     const p = document.getElementById('loginPass').value;
+    if (!u || !p) { showLoginError('Ingresa usuario y contraseña.'); return; }
     const users = getUsers();
-    const found = users.find(x => x.user.toLowerCase() === u.toLowerCase() && x.pass === p);
-    if (found) {
-      currentUser = found;
-      document.getElementById('loginOverlay').style.display = 'none';
-      document.getElementById('userBadge').style.display = 'flex';
-      document.getElementById('currentUserLabel').textContent = found.user;
-      if (found.role === 'admin') document.getElementById('adminBtn').style.display = 'inline-block';
-      document.getElementById('loginError').style.display = 'none';
+    if (users.length === 0) {
+      const p2 = document.getElementById('loginPass2').value;
+      if (p.length < 8) { showLoginError('La contraseña debe tener al menos 8 caracteres.'); return; }
+      if (p !== p2) { showLoginError('Las contraseñas no coinciden.'); return; }
+      const admin = await makeUser(u, p, 'admin');
+      if (!saveUsers([admin])) return;
+      enterApp(admin);
+      return;
+    }
+    const found = users.find(x => x.user.toLowerCase() === u.toLowerCase());
+    if (found && found.salt && await hashPass(p, found.salt) === found.hash) {
+      enterApp(found);
     } else {
-      document.getElementById('loginError').style.display = 'block';
+      showLoginError('Usuario o contraseña incorrectos.');
       document.getElementById('loginPass').value = '';
     }
   }
@@ -933,6 +977,7 @@
     document.getElementById('adminBtn').style.display = 'none';
     document.getElementById('loginUser').value = '';
     document.getElementById('loginPass').value = '';
+    setupLoginScreen();
   }
 
   // ── ADMIN PANEL ──
@@ -954,7 +999,7 @@
       const li = document.createElement('li');
       li.innerHTML = `
         <div>
-          <span class="u-info">${u.user}</span>
+          <span class="u-info">${escHtml(u.user)}</span>
           <span class="u-role"> — ${u.role === 'admin' ? '★ Admin' : 'Técnico'}</span>
         </div>
         ${users.length > 1 ? `<button class="u-del" onclick="delUser(${i})">✕ Eliminar</button>` : '<span style="font-size:10px;color:var(--text-muted)">único</span>'}
@@ -963,18 +1008,19 @@
     });
   }
 
-  function addUser() {
+  async function addUser() {
     const u = document.getElementById('newUser').value.trim();
     const p = document.getElementById('newPass').value;
     const r = document.getElementById('newRole').value;
     const msg = document.getElementById('addMsg');
     if (!u || !p) { msg.style.color = 'var(--danger)'; msg.textContent = '⚠ Completa usuario y contraseña.'; return; }
+    if (p.length < 8) { msg.style.color = 'var(--danger)'; msg.textContent = '⚠ La contraseña debe tener al menos 8 caracteres.'; return; }
     const users = getUsers();
     if (users.find(x => x.user.toLowerCase() === u.toLowerCase())) {
       msg.style.color = 'var(--danger)'; msg.textContent = '⚠ Ese usuario ya existe.'; return;
     }
-    users.push({ user: u, pass: p, role: r });
-    saveUsers(users);
+    users.push(await makeUser(u, p, r));
+    if (!saveUsers(users)) return;
     document.getElementById('newUser').value = '';
     document.getElementById('newPass').value = '';
     msg.style.color = 'var(--accent2)';
@@ -986,6 +1032,8 @@
     const users = getUsers();
     if (users.length <= 1) return;
     const name = users[idx].user;
+    if (currentUser && name.toLowerCase() === currentUser.user.toLowerCase()) { alert('No puedes eliminar tu propio usuario mientras tienes la sesión abierta.'); return; }
+    if (users[idx].role === 'admin' && users.filter(x => x.role === 'admin').length <= 1) { alert('Debe quedar al menos un administrador.'); return; }
     if (!confirm(`¿Eliminar al usuario "${name}"?`)) return;
     users.splice(idx, 1);
     saveUsers(users);
@@ -1112,7 +1160,7 @@
     const html = `
       <div class="rpt-header">
         <div>
-          <div class="rpt-logo">▸ BancoEstado — Soporte TI</div>
+          <div class="rpt-logo">▸ Soporte TI — Renovación de equipos</div>
           <div class="rpt-title">Informe de Renovación de Equipo</div>
         </div>
         <div class="rpt-meta">
@@ -1204,7 +1252,7 @@
 
       <div class="rpt-footer">
         <div class="rpt-footer-info">
-          Proyecto Renovación de Equipos · BancoEstado<br>
+          Proyecto Renovación de Equipos<br>
           Doc generado: ${fechaInforme} ${horaInforme} · Operador: ${currentUser ? currentUser.user : '—'}
         </div>
         <button class="rpt-print-btn" onclick="imprimirInforme()">⎙ Imprimir / PDF</button>
@@ -1220,7 +1268,7 @@
     const win = window.open('', '_blank', 'width=900,height=700');
     win.document.write(`<!DOCTYPE html><html lang="es"><head>
       <meta charset="UTF-8">
-      <title>Informe Renovación – BancoEstado</title>
+      <title>Informe Renovación de Equipos</title>
       <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
       <style>
         *{box-sizing:border-box;margin:0;padding:0}
